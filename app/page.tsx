@@ -8,7 +8,6 @@ import {
   Radio,
   Scissors,
   Star,
-  Users,
 } from "lucide-react";
 
 import { ClipGrid } from "@/components/clip-grid";
@@ -180,36 +179,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="streamers-titulo">
-        <div className="section-title">
-          <p className="eyebrow">Nova City</p>
-          <h2 id="streamers-titulo">Streamers da cidade</h2>
-          <p className="section-subtitle">
-            Criadores da Nova City para acompanhar. Toque em um nome para entrar na live.
-          </p>
-        </div>
-        <div className="streamer-grid">
-          {siteContent.streamers.map((streamer) => (
-            <a
-              className="streamer-card"
-              href={streamer.href}
-              key={`${streamer.name}-${streamer.href}`}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <Users aria-hidden="true" size={24} />
-              <strong>{streamer.name}</strong>
-              <span>
-                {streamer.platform}
-                {streamer.schedule ? ` · ${streamer.schedule}` : ""}
-              </span>
-              <span className="streamer-cta">
-                Assistir <ArrowUpRight aria-hidden="true" size={16} />
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
 
       <section className="section links-section" aria-labelledby="links-titulo">
         <div className="section-title">
