@@ -13,7 +13,6 @@ import {
   Star,
   Trash2,
   Upload,
-  Users,
 } from "lucide-react";
 
 import type { SiteContent } from "@/lib/site-content";
@@ -532,87 +531,6 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
         </label>
       </section>
 
-      <section className="admin-panel">
-        <div className="panel-heading">
-          <Users aria-hidden="true" size={20} />
-          <div>
-            <p className="eyebrow">Nova City</p>
-            <h2>Streamers da cidade</h2>
-          </div>
-        </div>
-        {draft.streamers.map((streamer, index) => (
-          <div className="admin-row admin-row-streamer" key={`streamer-${index}`}>
-            <input
-              aria-label="Nome do streamer"
-              placeholder="Nome"
-              value={streamer.name}
-              onChange={(event) => {
-                const streamers = [...draft.streamers];
-                streamers[index] = { ...streamer, name: event.target.value };
-                setDraft({ ...draft, streamers });
-              }}
-            />
-            <input
-              aria-label="Plataforma"
-              placeholder="Twitch"
-              value={streamer.platform}
-              onChange={(event) => {
-                const streamers = [...draft.streamers];
-                streamers[index] = { ...streamer, platform: event.target.value };
-                setDraft({ ...draft, streamers });
-              }}
-            />
-            <input
-              aria-label="Link do canal"
-              inputMode="url"
-              placeholder="https://www.twitch.tv/usuario"
-              type="url"
-              value={streamer.href}
-              onChange={(event) => {
-                const streamers = [...draft.streamers];
-                streamers[index] = { ...streamer, href: event.target.value };
-                setDraft({ ...draft, streamers });
-              }}
-            />
-            <input
-              aria-label="Horario do streamer"
-              placeholder="Seg a sex, 20h"
-              value={streamer.schedule}
-              onChange={(event) => {
-                const streamers = [...draft.streamers];
-                streamers[index] = { ...streamer, schedule: event.target.value };
-                setDraft({ ...draft, streamers });
-              }}
-            />
-            <button
-              aria-label={`Apagar ${streamer.name}`}
-              className="icon-button danger-button"
-              onClick={() =>
-                setDraft({ ...draft, streamers: draft.streamers.filter((_, i) => i !== index) })
-              }
-              type="button"
-            >
-              <Trash2 aria-hidden="true" size={17} />
-            </button>
-          </div>
-        ))}
-        <button
-          className="button button-muted"
-          onClick={() =>
-            setDraft({
-              ...draft,
-              streamers: [
-                ...draft.streamers,
-                { name: "Novo streamer", platform: "Twitch", href: "https://", schedule: "" },
-              ],
-            })
-          }
-          type="button"
-        >
-          <Plus aria-hidden="true" size={18} />
-          Adicionar streamer
-        </button>
-      </section>
 
       <section className="admin-actions">
         <button
