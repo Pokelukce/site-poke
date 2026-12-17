@@ -14,6 +14,7 @@ export type SiteContent = {
   highlights: string[];
   games: Array<{ name: string; description: string }>;
   streamers: Array<{ name: string; platform: string; href: string; schedule: string }>;
+  partners: Array<{ name: string; href: string; logoUrl: string; description: string }>;
 };
 
 const contentKey = "pokeluk:site-content";
@@ -22,7 +23,7 @@ export const defaultSiteContent: SiteContent = {
   streamerName: "POKELUK",
   tagline: "GTA RP, Dead by Daylight e Fortnite — gameplay, resenha, gritaria e uma comunidade que joga junto.",
   description:
-    "Acompanhe os horários das lives, os clipes mais vistos, os links oficiais e os streamers da Nova City em um só lugar.",
+    "Acompanhe os horários das lives, os clipes mais vistos e os links oficiais em um só lugar.",
   heroImageUrl: "/images/pokeluk-hero.webp",
   logoImageUrl: "",
   liveStatus: "Ao vivo em breve",
@@ -50,6 +51,7 @@ export const defaultSiteContent: SiteContent = {
     { name: "Dead by Daylight", description: "Sustos, gritaria e perseguição até a saída." },
     { name: "Fortnite", description: "Drop, trocação e rumo ao Victory Royale." },
   ],
+  partners: [],
   streamers: [
     {
       name: "POKELUK",
@@ -141,11 +143,17 @@ function normalizeSocials(value: unknown): SiteContent["socials"] {
 
 export function normalizeSiteContent(value: unknown): SiteContent {
   const input = typeof value === "object" && value !== null ? (value as Partial<SiteContent>) : {};
+  const savedDescription = cleanText(input.description, defaultSiteContent.description);
+  // A seção de streamers da cidade foi removida do site; textos salvos antes
+  // disso ainda citavam os streamers da Nova City na descrição.
+  const description = savedDescription.includes("streamers da Nova City")
+    ? defaultSiteContent.description
+    : savedDescription;
 
   return {
     streamerName: cleanText(input.streamerName, defaultSiteContent.streamerName),
     tagline: cleanText(input.tagline, defaultSiteContent.tagline),
-    description: cleanText(input.description, defaultSiteContent.description),
+    description,
     heroImageUrl: cleanImageUrl(input.heroImageUrl, defaultSiteContent.heroImageUrl),
     logoImageUrl: cleanImageUrl(input.logoImageUrl, defaultSiteContent.logoImageUrl),
     liveStatus: cleanText(input.liveStatus, defaultSiteContent.liveStatus),
@@ -171,6 +179,14 @@ export function normalizeSiteContent(value: unknown): SiteContent {
           description: cleanText(item?.description, ""),
         }))
       : defaultSiteContent.games,
+    partners: Array.isArray(input.partners)
+      ? input.partners.slice(0, 24).map((item) => ({
+          name: cleanText(item?.name, "Empresa parceira"),
+          href: cleanUrl(item?.href, defaultSiteContent.primaryLink),
+          logoUrl: item?.logoUrl ? cleanImageUrl(item.logoUrl, "") : "",
+          description: cleanText(item?.description, ""),
+        }))
+      : defaultSiteContent.partners,
     streamers: Array.isArray(input.streamers)
       ? input.streamers.slice(0, 24).map((item) => ({
           name: cleanText(item?.name, "Streamer"),
