@@ -5,6 +5,7 @@ import {
   Clapperboard,
   Gamepad2,
   LinkIcon,
+  Mail,
   Radio,
   Scissors,
   Star,
@@ -92,6 +93,10 @@ export default async function Home() {
             <a className="button button-ghost" href="#horarios">
               <CalendarDays aria-hidden="true" size={18} />
               Horários das lives
+            </a>
+            <a className="button button-ghost" href="mailto:pokeluktv@gmail.com">
+              <Mail aria-hidden="true" size={18} />
+              Contato por e-mail
             </a>
           </div>
         </div>
