@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   CalendarDays,
   Gamepad2,
+  Handshake,
   ImageIcon,
   LinkIcon,
   Plus,
@@ -90,6 +91,40 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
         enabled: socialIndex === index ? true : social.enabled,
       })),
     });
+  }
+
+  function updatePartner(index: number, partner: SiteContent["partners"][number]) {
+    const partners = [...(draft.partners ?? [])];
+    partners[index] = partner;
+    setDraft({ ...draft, partners });
+  }
+
+  async function uploadPartnerLogo(index: number, file?: File) {
+    if (!file) {
+      return;
+    }
+    setImageState("saving");
+    setImageMessage("");
+    const formData = new FormData();
+    formData.append("image", file);
+    const response = await fetch("/api/images", { method: "POST", body: formData });
+    if (!response.ok) {
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      setImageState("error");
+      setImageMessage(data?.error ?? "Nao foi possivel enviar a logo.");
+      return;
+    }
+    const data = (await response.json()) as { image: UploadedImage };
+    setImages((currentImages) => [data.image, ...currentImages]);
+    setDraft((current) => {
+      const partners = [...(current.partners ?? [])];
+      if (partners[index]) {
+        partners[index] = { ...partners[index], logoUrl: data.image.url };
+      }
+      return { ...current, partners };
+    });
+    setImageState("saved");
+    setImageMessage("Logo enviada. Clique em Salvar alteracoes para publicar.");
   }
 
   async function uploadImage(file?: File) {
@@ -531,6 +566,82 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
         </label>
       </section>
 
+
+      <section className="admin-panel admin-panel-wide">
+        <div className="panel-heading">
+          <Handshake aria-hidden="true" size={20} />
+          <div>
+            <p className="eyebrow">Parcerias</p>
+            <h2>Empresas parceiras</h2>
+          </div>
+        </div>
+        {(draft.partners ?? []).map((partner, index) => (
+          <div className="partner-admin-row" key={`partner-${index}`}>
+            {partner.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img alt={`Logo ${partner.name}`} className="partner-admin-logo" src={partner.logoUrl} />
+            ) : (
+              <span className="partner-admin-logo partner-logo-fallback" aria-hidden="true">
+                <Handshake size={24} />
+              </span>
+            )}
+            <input
+              aria-label="Nome da empresa"
+              placeholder="Nome da empresa"
+              value={partner.name}
+              onChange={(event) => updatePartner(index, { ...partner, name: event.target.value })}
+            />
+            <input
+              aria-label="Link da empresa"
+              placeholder="https://site-da-empresa.com"
+              value={partner.href}
+              onChange={(event) => updatePartner(index, { ...partner, href: event.target.value })}
+            />
+            <input
+              aria-label="Descricao curta"
+              placeholder="Descricao curta (opcional)"
+              value={partner.description}
+              onChange={(event) => updatePartner(index, { ...partner, description: event.target.value })}
+            />
+            <label className="button button-muted partner-upload">
+              <Upload aria-hidden="true" size={16} />
+              Logo
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(event) => void uploadPartnerLogo(index, event.target.files?.[0])}
+                type="file"
+              />
+            </label>
+            <button
+              aria-label={`Apagar ${partner.name}`}
+              className="icon-button danger-button"
+              onClick={() =>
+                setDraft({ ...draft, partners: (draft.partners ?? []).filter((_, i) => i !== index) })
+              }
+              type="button"
+            >
+              <Trash2 aria-hidden="true" size={17} />
+            </button>
+          </div>
+        ))}
+        <button
+          className="button button-muted"
+          onClick={() =>
+            setDraft({
+              ...draft,
+              partners: [
+                ...(draft.partners ?? []),
+                { name: "Nova empresa", href: "https://", logoUrl: "", description: "" },
+              ],
+            })
+          }
+          type="button"
+        >
+          <Plus aria-hidden="true" size={18} />
+          Adicionar empresa parceira
+        </button>
+      </section>
 
       <section className="admin-actions">
         <button

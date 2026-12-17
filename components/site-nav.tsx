@@ -3,13 +3,14 @@ import Link from "next/link";
 type SiteNavProps = {
   logoImageUrl?: string;
   streamerName?: string;
-  current?: "inicio" | "clipes" | "links" | "login";
+  current?: "inicio" | "clipes" | "links" | "parcerias" | "login";
 };
 
 const links = [
   { href: "/", label: "Início", key: "inicio" },
   { href: "/clipes", label: "Clipes", key: "clipes" },
   { href: "/links", label: "Links", key: "links" },
+  { href: "/parcerias", label: "Parcerias", key: "parcerias" },
   { href: "/login", label: "Login", key: "login" },
 ] as const;
 
